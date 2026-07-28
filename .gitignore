@@ -5,10 +5,8 @@ build/
 .pub-cache/
 .packages
 *.iml
-*.lock
 .flutter-plugins
 .flutter-plugins-dependencies
-pubspec.lock
 .dart_tool/
 
 # Android
