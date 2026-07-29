@@ -16,7 +16,7 @@ import '../../expenses/screens/expense_detail_screen.dart';
 import '../../expenses/screens/new_expense_screen.dart';
 import '../providers/dashboard_provider.dart';
 import '../widgets/dashboard_shell.dart';
-import '../widgets/stat_card.dart';
+import '../widgets/bubble_stat_card.dart';
 import '../widgets/working_capital_chart.dart';
 
 class EmployeeDashboardScreen extends ConsumerWidget {
@@ -160,34 +160,34 @@ class _MainColumn extends StatelessWidget {
             crossAxisCount: isWide ? 3 : 2,
             mainAxisSpacing: 16,
             crossAxisSpacing: 16,
-            childAspectRatio: 1.5,
+            childAspectRatio: 2.6,
             children: [
-              StatCard(
+              BubbleStatCard(
                 label: 'En attente',
-                value: stats.pending,
+                count: stats.pending,
                 icon: Icons.schedule_rounded,
                 color: AppColors.warning,
-                footer: Formatters.currency(expenses
+                amount: expenses
                     .where((e) => e.status == ExpenseStatus.pending)
-                    .fold<double>(0, (s, e) => s + e.amount)),
+                    .fold<double>(0, (s, e) => s + e.amount),
               ),
-              StatCard(
+              BubbleStatCard(
                 label: 'Validées',
-                value: stats.approved,
+                count: stats.approved,
                 icon: Icons.check_circle_rounded,
                 color: AppColors.success,
-                footer: Formatters.currency(expenses
+                amount: expenses
                     .where((e) => e.status == ExpenseStatus.approved)
-                    .fold<double>(0, (s, e) => s + e.amount)),
+                    .fold<double>(0, (s, e) => s + e.amount),
               ),
-              StatCard(
+              BubbleStatCard(
                 label: 'Rejetées',
-                value: stats.rejected,
+                count: stats.rejected,
                 icon: Icons.cancel_rounded,
                 color: AppColors.danger,
-                footer: Formatters.currency(expenses
+                amount: expenses
                     .where((e) => e.status == ExpenseStatus.rejected)
-                    .fold<double>(0, (s, e) => s + e.amount)),
+                    .fold<double>(0, (s, e) => s + e.amount),
               ),
             ],
           ),

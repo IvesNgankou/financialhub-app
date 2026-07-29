@@ -11,12 +11,11 @@ import '../../../models/expense_model.dart';
 import '../../../models/expense_status.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../dashboard/widgets/dashboard_shell.dart';
-import '../../dashboard/widgets/stat_card.dart';
 import '../../dashboard/widgets/working_capital_chart.dart';
 import '../providers/expense_provider.dart';
+import '../widgets/expense_status_summary.dart';
 import 'expense_detail_screen.dart';
 import 'new_expense_screen.dart';
-import '../../../core/utils/formatters.dart';
 
 class MyExpensesScreen extends ConsumerStatefulWidget {
   const MyExpensesScreen({super.key});
@@ -113,8 +112,6 @@ class _MyExpensesScreenState extends ConsumerState<MyExpensesScreen> {
               expenses.where((e) => e.status == ExpenseStatus.approved).length;
           final rejected =
               expenses.where((e) => e.status == ExpenseStatus.rejected).length;
-          final isWide = MediaQuery.of(context).size.width > 700;
-
           var filtered = expenses.where((e) {
             final matchesQuery = _query.isEmpty ||
                 e.title.toLowerCase().contains(_query.toLowerCase());
@@ -129,42 +126,36 @@ class _MyExpensesScreenState extends ConsumerState<MyExpensesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Statistiques
+                // Statistiques — répartition des dépenses par statut
                 FadeSlideIn(
-                  child: GridView.count(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: isWide ? 3 : 2,
-                    mainAxisSpacing: 16,
-                    crossAxisSpacing: 16,
-                    childAspectRatio: 2.2,
-                    children: [
-                      StatCard(
-                        label: 'En attente',
-                        value: pending,
-                        icon: Icons.schedule_rounded,
-                        color: AppColors.warning,
-                        footer: Formatters.currency(expenses
-                            .where((e) => e.status == ExpenseStatus.pending)
-                            .fold<double>(0, (s, e) => s + e.amount)),
-                      ),
-                      StatCard(
+                  child: ExpenseStatusSummary(
+                    items: [
+                      ExpenseStatusData(
                         label: 'Validées',
-                        value: approved,
+                        count: approved,
+                        amount: expenses
+                            .where((e) => e.status == ExpenseStatus.approved)
+                            .fold<double>(0, (s, e) => s + e.amount),
                         icon: Icons.check_circle_rounded,
                         color: AppColors.success,
-                        footer: Formatters.currency(expenses
-                            .where((e) => e.status == ExpenseStatus.approved)
-                            .fold<double>(0, (s, e) => s + e.amount)),
                       ),
-                      StatCard(
+                      ExpenseStatusData(
+                        label: 'En attente',
+                        count: pending,
+                        amount: expenses
+                            .where((e) => e.status == ExpenseStatus.pending)
+                            .fold<double>(0, (s, e) => s + e.amount),
+                        icon: Icons.schedule_rounded,
+                        color: AppColors.warning,
+                      ),
+                      ExpenseStatusData(
                         label: 'Rejetées',
-                        value: rejected,
+                        count: rejected,
+                        amount: expenses
+                            .where((e) => e.status == ExpenseStatus.rejected)
+                            .fold<double>(0, (s, e) => s + e.amount),
                         icon: Icons.cancel_rounded,
                         color: AppColors.danger,
-                        footer: Formatters.currency(expenses
-                            .where((e) => e.status == ExpenseStatus.rejected)
-                            .fold<double>(0, (s, e) => s + e.amount)),
                       ),
                     ],
                   ),
